@@ -22,6 +22,16 @@ Wi-Fi too, so you can try ESPHome and go back
 It is for experienced Linux users. It drives a Wi-Fi adapter and the
 firewall, and replaces the FP2's firmware.
 
+> **On macOS, Windows, or Linux without root / an AP-mode Wi-Fi dongle?**
+> Pass `--esp32-port <device>` (or `--esp32-port auto`) to `fp2-migrate` to use
+> any spare USB-connected ESP32 board (ESP32, S2, S3, C3, C6) flashed with the
+> `tools/fp2-migrate/bridge/` firmware as a 2.4 GHz radio bridge. No Linux, no
+> `sudo`, and no AP-mode USB dongle are needed. Install with
+> `pip install "fp2-migrate[esp32]"` (or `pip install "fp2-migrate[flash]"` to
+> include `esptool` for `fp2-migrate flash-bridge`). Status: **CONFIRMED** end
+> to end on one unit (ESP32-C3 USB-Serial-JTAG bridge, macOS host: 16 MB
+> backup + bootstrap + Wi-Fi setup).
+
 ## Quick start
 
 ```bash
@@ -65,6 +75,7 @@ goes back over Wi-Fi without it ([Going back to stock](#going-back-to-stock)).
 | `restore-stock`: Aqara's app back over ESPHome's OTA | CONFIRMED on one unit (ESP32 rev 1.1, radar build 100), 2026-12-01: Aqara's CDN app 1.3.6 sent in 15 s, checked by the FP2 and booted; the unit came up on stock in setup mode, its hotspot visible without a button press. Finding the app in a 16 MB backup CONFIRMED on that unit's backup (offline). The round trip CONFIRMED the same day: `fp2-migrate run` then backed the restored unit up and installed the bootstrap, which joined the Wi-Fi ESPHome had saved, and the full config went on as usual (radar Ready, build 100). Not yet tried: adding a restored unit to the Aqara app; units with an OTA password |
 | Adoption in the ESPHome Device Builder | Not discovered on either run: the units were on another VLAN than the Device Builder (mDNS). The hand-written config ([After the migration](#after-the-migration), step 2) CONFIRMED, and Home Assistant's ESPHome integration then took the API key from the Device Builder. Adopt itself is OPEN |
 | `--aqara-login`: Aqara's key from the app your account is offered, instead of the CDN copy | CONFIRMED with a real Aqara account (EU), 2026-11-30, `fp2-migrate key`: the login, the account's FP2 list, the download of the app offered to one of them, and the key search, in about 1 s. The offered file was app 1.3.6, the same file as the CDN copy. It finds nothing when all your FP2s are on the latest app. The first try stopped after the key was found, on a cache left owned by root by an earlier run under sudo; fixed in the next release |
+| `--esp32-port`: USB ESP32 radio bridge (macOS, Windows, rootless Linux) | CONFIRMED on two units (ESP32-C3 USB-Serial-JTAG bridge, macOS host, 2026-12-19): `doctor`, full 16 MB flash backup verified by SHA-256 (46–57 s at ~0.30–0.36 MB/s), bootstrap install, and captive-portal Wi-Fi setup (~3 min 16 s end-to-end). Classic ESP32 CP2102 UART0 verified for `doctor` and pairing/canary; other ESP32 chips (S2, S3, C6) are OPEN (covered by host C ASan/UBSan and simulated 16 MB end-to-end tests) |
 | ufw, other distributions, other adapters, other stock versions | OPEN |
 
 Unit tests cover the image checks and patching, the key search, the protocol,
